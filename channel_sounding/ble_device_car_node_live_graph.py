@@ -530,7 +530,7 @@ def main():
 
     # Create a BleDevice instance for the car node
     car_node = BleDevice(
-        device_comport="COM3",
+        device_comport="COM6",
         logging_file=logging_file,
         logging_level=BleDeviceLoggingLevel.DEBUG,
         sync_command=False,
@@ -630,18 +630,15 @@ def main():
                         # Log CSV innformation
                         elapsed_time = time.monotonic() - start_time
 
-                        csv_writer.writerow([
-                            datetime.datetime.now().isoformat(timespec="milliseconds"),
-                            round(elapsed_time, 3),
-                            distance,
-                            confidence,
-                        ])
-
-                        csv_file.flush()
+                        
                         """ new code here that gets rid of high outliers """
                         # Filters out corrupt 0xFFFFFFFF / 4*10^9 cm error spikes during signal loss
 
                         if distance < MAX_VALID_DISTANCE_CM and confidence > 0:
+                            csv_writer.writerow([datetime.datetime.now().isoformat(timespec="milliseconds"),
+                                                 round(elapsed_time, 3),distance, confidence,])
+                            
+                            csv_file.flush()
 
                             time_vals.append(elapsed_time)
                             distance_vals.append(distance)
